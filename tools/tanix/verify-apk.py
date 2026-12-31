@@ -62,6 +62,25 @@ def manifest(root):
     for flag in ("debuggable", "testOnly", "isSplitRequired"):
         check(app.get(NS + flag, "false") == "false", flag)
     check(app.get(NS + "enabled", "true") == "true", "app disabled")
+    check(app.get(NS + "allowBackup") == "false", "unexpected backup policy")
+    restricted = {"android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS"}
+    permissions = {node.get(NS + "name") for node in root if node.tag.startswith("uses-permission")}
+    check(not restricted.intersection(permissions), "unnecessary special permission")
+    check("android.permission.INTERNET" in permissions, "no network permission")
+    check([node.get(NS + "value") for node in app.findall("meta-data")
+           if node.get(NS + "name") == "expo.modules.updates.ENABLED"] == ["false"], "OTA not disabled")
+    check(any(node.get(NS + "name") == "android.support.customtabs.action.CustomTabsService"
+              for node in root.findall("queries/intent/action")), "missing Custom Tabs query")
+    check(any(node.get(NS + "scheme") == "https"
+              for node in root.findall("queries/intent/data")), "missing browser query")
+    check(any(activity.get(NS + "exported") == "true" and
+              activity.get(NS + "name", "").endswith(".MainActivity") and
+              any(any(a.get(NS + "name") == "android.intent.action.VIEW" for a in intent.findall("action"))
+                  and any(c.get(NS + "name") == "android.intent.category.BROWSABLE"
+                          for c in intent.findall("category"))
+                  and any(n.get(NS + "scheme") == "sia" for n in intent.findall("data"))
+                  for intent in activity.findall("intent-filter"))
+              for activity in app.findall("activity")), "missing Sia auth callback")
     for meta in app.findall("meta-data"):
         if meta.get(NS + "name") == "com.android.vending.splits.required":
             check(meta.get(NS + "value") == "false", "requires Play splits")

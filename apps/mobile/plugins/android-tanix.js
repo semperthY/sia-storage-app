@@ -7,9 +7,37 @@ const {
   withAppBuildGradle,
   withDangerousMod,
   withMainActivity,
+  withProjectBuildGradle,
 } = require('@expo/config-plugins')
 
 function withTanix(config) {
+  config = withProjectBuildGradle(config, (mod) => {
+    // RN libraries declare their standalone Android build plugins (AGP 1.5
+    // through 9.3). The app already loads one version via the RN root plugin.
+    // Reuse it for library build scripts, not the APK's runtime dependencies.
+    const marker = '// Tanix: align Android build plugins'
+    if (!mod.modResults.contents.includes(marker)) {
+      mod.modResults.contents += `
+${marker}
+def tanixAgp = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION
+subprojects { child ->
+  if (child.path == ":app") return
+  child.buildscript.repositories.google()
+  child.buildscript.configurations.configureEach { cfg ->
+    if (cfg.name == "classpath") {
+      cfg.resolutionStrategy.eachDependency { dep ->
+        if (dep.requested.group == "com.android.tools.build" && dep.requested.name == "gradle") {
+          dep.useVersion(tanixAgp)
+        }
+      }
+    }
+  }
+}
+`
+    }
+    return mod
+  })
+
   config = withAppBuildGradle(config, (mod) => {
     const gradle = mod.modResults.contents
     const release = /(?:^|\n)\s*release\s*\{[^{}]*?\bsigningConfig\s+signingConfigs\.debug\b/

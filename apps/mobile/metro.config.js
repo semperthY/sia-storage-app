@@ -6,6 +6,9 @@ const monorepoRoot = path.resolve(projectRoot, '../..')
 
 const config = getDefaultConfig(projectRoot)
 
+// Bound peak memory while Metro, Hermes and Gradle share a small build host.
+if (process.env.APP_VARIANT === 'tanix') config.maxWorkers = 2
+
 config.watchFolders = [monorepoRoot]
 
 config.resolver.nodeModulesPaths = [

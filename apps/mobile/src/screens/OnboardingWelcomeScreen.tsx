@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import Constants from 'expo-constants'
+import { useCallback, useEffect, useState } from 'react'
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import BlocksGrid from '../components/BlocksGrid'
@@ -29,8 +30,8 @@ export default function OnboardingWelcomeScreen() {
   const { connectToIndexer, indexerURL, isWaiting } = useChangeIndexer()
   const [isNavigating, setIsNavigating] = useState(false)
 
-  const gridOpacity = useRef(new Animated.Value(1)).current
-  const contentOpacity = useRef(new Animated.Value(0)).current
+  const [gridOpacity] = useState(() => new Animated.Value(1))
+  const [contentOpacity] = useState(() => new Animated.Value(0))
 
   const showWaiting = isWaiting || isNavigating
 
@@ -118,7 +119,11 @@ export default function OnboardingWelcomeScreen() {
                   style={styles.logo}
                   resizeMode="contain"
                 />
-                <Text style={styles.subtitle}>The world's safest cloud storage, by design.</Text>
+                <Text style={styles.subtitle}>
+                  {Constants.expoConfig?.extra?.variant === 'tanix'
+                    ? 'Unofficial TV build for Tanix W2'
+                    : "The world's safest cloud storage, by design."}
+                </Text>
               </View>
             </View>
           </Animated.View>

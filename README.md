@@ -1,5 +1,7 @@
 # Sia Storage
 
+> **Unofficial Tanix W2 edition.** Independent Android 11 / ARMv7 port, not produced or endorsed by the Sia Foundation. [Build, verification and TV setup](TANIX.md).
+
 Private, encrypted cloud storage powered by the [Sia](https://sia.tech) decentralized network. Sia Storage is a cross-platform app that works on iOS, Android, macOS, Linux, and Windows. See whats coming next in [ROADMAP.md](ROADMAP.md).
 
 ## Apps

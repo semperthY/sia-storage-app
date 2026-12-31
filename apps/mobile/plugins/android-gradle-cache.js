@@ -5,7 +5,11 @@ function withAndroidGradleCache(config) {
     const { modResults } = innerConfig
 
     setProperty(modResults, 'org.gradle.caching', 'true')
-    setProperty(modResults, 'reactNativeArchitectures', 'armeabi-v7a,arm64-v8a')
+    setProperty(
+      modResults,
+      'reactNativeArchitectures',
+      config.extra?.variant === 'tanix' ? 'armeabi-v7a' : 'armeabi-v7a,arm64-v8a',
+    )
 
     return innerConfig
   })

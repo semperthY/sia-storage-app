@@ -421,3 +421,21 @@ there. Edit both when one changes.
 Every rule here is checkable against the repo. Confirm the path, script, or API exists
 before adding one. When the code a rule guards is gone, delete the rule in the same
 change.
+
+## Unofficial Tanix W2 release
+
+Use $github-android-release from .agents/skills/github-android-release/SKILL.md
+and .agents/github-android-release.json for the tanix Android variant.
+Do not enable the upstream workflows on this fork. Build locally. Before any
+CI trigger verify current billing, storage, cache and queued jobs. Unknown
+budget blocks CI. Below 15% reserve minutes for necessary releases; below 5%
+require separate owner approval. Do not incur charges.
+
+Check the SDK archive, generated manifest and ARMv7 dependencies against API 30.
+Keep upstream security and data formats. Use only a verified external Tanix
+signing identity, never debug or an upstream key. Check version, certificate,
+alignment and the downloaded release asset against the signed APK. No OTA,
+Play Store or upstream publication. Keep private signing material outside Git.
+Use one-day retention for temporary artifacts and dry-run cleanup first; only
+remove verified disposable files with exact owner-confirmed IDs. Preserve
+published releases, backups, logs, shared caches and signing material.

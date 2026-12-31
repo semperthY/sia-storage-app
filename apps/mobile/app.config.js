@@ -3,8 +3,9 @@ const { deriveAppVersion } = require('./appVersion')
 const { resolveVariant } = require('./variants')
 
 // App identity (name, bundle id, icons, app group) is driven by APP_VARIANT
-// (dev | beta | prod); see variants.js. Defaults to `dev` for local builds.
+// (dev | beta | prod | tanix); see variants.js. Defaults to `dev` for local builds.
 const variant = resolveVariant()
+const tanix = variant.key === 'tanix'
 
 // Release candidates (X.Y.Z-rc.N) ship with the plain X.Y.Z marketing version
 // and are told apart by build number / versionCode; see appVersion.js.
@@ -13,6 +14,7 @@ const { marketingVersion, versionCode, buildNumber } = deriveAppVersion(version)
 export default {
   expo: {
     name: variant.name,
+    ...(tanix && { updates: { enabled: false } }),
     slug: variant.slug,
     scheme: 'sia',
     version: marketingVersion,
@@ -53,6 +55,7 @@ export default {
     },
     android: {
       versionCode,
+      ...(tanix && { allowBackup: false }),
       adaptiveIcon: {
         foregroundImage: variant.androidIcon,
         backgroundColor: '#ffffff',
@@ -70,7 +73,10 @@ export default {
       // setSystemBrightnessAsync API, which we never call. Prebuild applies
       // that plugin whether or not it is listed under `plugins`, so blocking
       // it here is the only thing that keeps it out of the manifest.
-      blockedPermissions: ['android.permission.WRITE_SETTINGS'],
+      blockedPermissions: [
+        'android.permission.WRITE_SETTINGS',
+        ...(tanix ? ['android.permission.SYSTEM_ALERT_WINDOW'] : []),
+      ],
     },
     web: {
       favicon: './assets/favicon.png',
@@ -85,9 +91,10 @@ export default {
       [
         'react-native-maps',
         {
-          ...(process.env.GOOGLE_MAPS_API_KEY && {
-            androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
-          }),
+          ...(!tanix &&
+            process.env.GOOGLE_MAPS_API_KEY && {
+              androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY,
+            }),
         },
       ],
       [
@@ -120,13 +127,15 @@ export default {
         },
       ],
       './plugins/android-share-file-provider',
-      [
-        './plugins/android-release-signing',
-        {
-          storeFile: 'android-release.keystore',
-          keyAlias: 'siaReleaseKey',
-        },
-      ],
+      tanix
+        ? './plugins/android-tanix'
+        : [
+            './plugins/android-release-signing',
+            {
+              storeFile: 'android-release.keystore',
+              keyAlias: 'siaReleaseKey',
+            },
+          ],
     ],
     runtimeVersion: version,
     extra: {

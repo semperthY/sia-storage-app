@@ -90,6 +90,9 @@ export function MenuScreen({ navigation }: Props) {
   return (
     <SettingsScrollLayout>
       <InsetGroupSection header="About">
+        {Constants.expoConfig?.extra?.variant === 'tanix' ? (
+          <InsetGroupValueRow label="Edition" value="Unofficial TV build for Tanix W2" />
+        ) : null}
         {/* The build code's last two digits name the rc (99 = final): testers can
             identify a build, and store users never see an rc suffix. */}
         <InsetGroupValueRow

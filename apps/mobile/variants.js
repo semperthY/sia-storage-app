@@ -3,7 +3,7 @@
 // generated Xcode project name. Consumed by app.config.js (Expo), the release
 // scripts, and (indirectly) Fastlane.
 //
-// Selected via the APP_VARIANT env var (dev | beta | prod); defaults to `dev`.
+// Selected via the APP_VARIANT env var (dev | beta | prod | tanix); defaults to `dev`.
 //
 //   dev  — local development build. Built by scripts/dev.ts.
 //   beta — CI-distributed parallel beta app. Ships to TestFlight + Play internal
@@ -38,6 +38,14 @@ const VARIANTS = {
     // Must match the TestFlight external group names in App Store Connect
     // exactly; pilot aborts the upload on a name it can't find.
     testflightExternalGroups: ['External'],
+  },
+  tanix: {
+    name: 'Sia Storage TV (Unofficial)',
+    xcodeName: 'SiaStorageTV',
+    slug: 'siastoragetanix',
+    bundleId: 'com.semperthy.siastorage.tanix',
+    iosIcon: './assets/app-icon-ios.png',
+    androidIcon: './assets/app-icon-android.png',
   },
   prod: {
     name: 'Sia Storage',

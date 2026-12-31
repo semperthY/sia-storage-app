@@ -1,7 +1,7 @@
 // Type declarations for variants.js (a CommonJS module so app.config.js can
 // `require` it under plain node, while the TS release scripts `import` it).
 
-export type VariantKey = 'dev' | 'beta' | 'prod'
+export type VariantKey = 'dev' | 'beta' | 'prod' | 'tanix'
 
 export interface ResolvedVariant {
   key: VariantKey

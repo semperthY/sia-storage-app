@@ -1,0 +1,18 @@
+{
+  "repo": "semperthY/sia-storage-app",
+  "repoId": 1519758753,
+  "visibility": "public",
+  "package": "com.semperthy.siastorage.tanix",
+  "module": "apps/mobile/android/:app",
+  "variant": "tanix:release",
+  "versionSource": "apps/mobile/package.json + apps/mobile/appVersion.js",
+  "workflows": [],
+  "signingNames": [],
+  "signingMode": "external-apksigner",
+  "cert": "c000eef8f6e87be0e4be61a4aed0f84f07ba16de6f7e30e2dd937ea73e9f1829",
+  "ota": "none",
+  "retentionDays": 1,
+  "channel": "GitHub Releases (unofficial pre-release)",
+  "abi": "armeabi-v7a",
+  "maxMinSdk": 30
+}

@@ -4,8 +4,9 @@ import { useNavigation, useRoute } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { logger } from '@siastorage/logger'
 import { ArrowLeftIcon } from 'lucide-react-native'
+import Constants from 'expo-constants'
 import { useEffect, useRef, useState } from 'react'
-import { Image, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { Image, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import ViewShot, { type ViewShotRef } from 'react-native-view-shot'
 import BlocksGrid from '../components/BlocksGrid'
@@ -23,6 +24,7 @@ import { cancelAuth, setPendingApproval } from '../stores/sdk'
 import { palette } from '../styles/colors'
 
 export default function OnboardingRecoveryPhraseScreen() {
+  const tv = Constants.expoConfig?.extra?.variant === 'tanix'
   const nav = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>()
   const route = useRoute<RouteProp<OnboardingStackParamList, 'RecoveryPhrase'>>()
   const { indexerURL } = route.params
@@ -119,7 +121,11 @@ export default function OnboardingRecoveryPhraseScreen() {
       />
       {previewUri ? (
         <>
-          <Image source={{ uri: previewUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <Image
+            source={{ uri: previewUri }}
+            style={StyleSheet.absoluteFill}
+            resizeMode={tv ? 'contain' : 'cover'}
+          />
           <Pressable
             testID="recovery-preview-back"
             onPress={() => setPreviewUri(null)}
@@ -147,7 +153,14 @@ export default function OnboardingRecoveryPhraseScreen() {
             <ArrowLeftIcon color={palette.gray[50]} size={22} />
           </Pressable>
           <OptionsMenuButton testID="recovery-options-button" top={top + 12} />
-          <View style={[styles.centerWrap, { paddingTop: top, paddingBottom: bottom }]}>
+          <ScrollView
+            style={{ flex: 1 }}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[
+              styles.centerWrap,
+              { paddingTop: top + (tv ? 52 : 0), paddingBottom: bottom },
+            ]}
+          >
             <View style={styles.card}>
               <View style={styles.titleRow}>
                 <View style={{ width: 16, height: 16, marginRight: 8 }}>
@@ -227,7 +240,7 @@ export default function OnboardingRecoveryPhraseScreen() {
                 </>
               )}
             </View>
-          </View>
+          </ScrollView>
 
           <View style={[styles.footer, { paddingBottom: bottom }]}>
             {mode === 'generated' ? (
@@ -295,7 +308,7 @@ const styles = StyleSheet.create({
   },
 
   centerWrap: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'stretch',
     justifyContent: 'center',
   },

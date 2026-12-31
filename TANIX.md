@@ -43,11 +43,12 @@ python3 -B tools/tanix/check-sia-armv7.py node_modules/react-native-sia
 export APP_VARIANT=tanix NODE_ENV=production EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 CI=1
 bun run mobile:tanix:prebuild
 (cd apps/mobile/android && ./gradlew :app:processReleaseMainManifest :app:assembleRelease \
-  -PreactNativeArchitectures=armeabi-v7a -Pandroid.injected.build.abi=armeabi-v7a)
+  -PreactNativeArchitectures=armeabi-v7a)
 APK=apps/mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
 python3 -B tools/tanix/verify-apk.py "$APK" --ndk "$ANDROID_HOME/ndk/27.1.12297006"
 ```
 
+Do not set the Studio-only android.injected.build.abi property: AGP marks that output testOnly, which breaks a normal sideload.
 The target ABI is set before native compilation. The bundled Rust archive is
 linked into the Sia JNI bridge. No ABI renaming, manifest overrideLibrary,
 forced minSdk downgrade, changes to encryption or replacement of authentication

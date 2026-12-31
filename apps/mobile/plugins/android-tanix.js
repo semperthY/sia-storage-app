@@ -42,7 +42,13 @@ subprojects { child ->
     const gradle = mod.modResults.contents
     const release = /(?:^|\n)\s*release\s*\{[^{}]*?\bsigningConfig\s+signingConfigs\.debug\b/
     if (!release.test(gradle)) throw new Error('Review the Expo release signing template')
-    mod.modResults.contents = gradle.replace(release, (block) =>
+    const defaults = 'defaultConfig {'
+    if (!gradle.includes(defaults)) throw new Error('Review the Expo ABI template')
+    const singleAbi = gradle.replace(
+      defaults,
+      defaults + '\n        ndk { abiFilters "armeabi-v7a" }',
+    )
+    mod.modResults.contents = singleAbi.replace(release, (block) =>
       block.replace(/signingConfig\s+signingConfigs\.debug/, 'signingConfig = null'),
     )
     return mod

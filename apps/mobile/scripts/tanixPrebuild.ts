@@ -32,6 +32,7 @@ const gradle = read('app/build.gradle')
 assert(gradle.includes(`applicationId '${variant.bundleId}'`))
 assert.match(gradle, /release\s*\{[^{}]*signingConfig\s*=\s*null/)
 assert.doesNotMatch(gradle, /SIA_RELEASE|signingConfigs\.release/)
+assert(gradle.includes('ndk { abiFilters "armeabi-v7a" }'))
 assert.match(gradle, /minSdkVersion rootProject.ext.minSdkVersion/)
 const manifest = read('app/src/main/AndroidManifest.xml')
 for (const name of ['LAUNCHER', 'LEANBACK_LAUNCHER']) {
